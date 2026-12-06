@@ -4,6 +4,12 @@ OTA metadata for xt0032rus's Project Infinity-X builds for Redmi K90 Pro Max / P
 
 ZIP files are hosted at [SourceForge](https://sourceforge.net/projects/poco-f8-ultra/files/Project_Infinity/). This repository contains only update lists, release notes and the metadata generator.
 
+## Installation / Установка
+
+**Clean installation on HyperOS 4.0 CN / Чистая установка на основе HyperOS 4.0 CN**
+
+[English installation guide](INSTALLATION.md) · [Инструкция на русском](INSTALLATION.ru.md)
+
 ## Full changelog
 
 [English](CHANGELOG.md) · [Русский](CHANGELOG.ru.md) · [Updater text](17/changelog/myron.txt)
