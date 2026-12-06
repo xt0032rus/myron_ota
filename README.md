@@ -4,6 +4,12 @@ OTA metadata for xt0032rus's Project Infinity-X builds for Redmi K90 Pro Max / P
 
 ZIP files are hosted at [SourceForge](https://sourceforge.net/projects/poco-f8-ultra/files/Project_Infinity/). This repository contains only update lists, release notes and the metadata generator.
 
+## Full changelog
+
+[English](CHANGELOG.md) · [Русский](CHANGELOG.ru.md) · [Updater text](17/changelog/myron.txt)
+
+These documents contain the full development history, including committed changes that have not yet shipped. They do not imply that every listed change is included in the ZIP currently advertised by a feed. The Updater text includes both languages.
+
 ## Release a build
 
 1. Build and test a **full A/B** `GAPPS-UNOFFICIAL` or `VANILLA-UNOFFICIAL` ZIP for Myron, using the same signing keys as installed builds.

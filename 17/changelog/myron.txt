@@ -1,8 +1,354 @@
 Project Infinity-X — Myron UNOFFICIAL
 
-Published packages / Опубликованные сборки:
-• GApps: 4.2, 28.11.2026.
-• Vanilla: 4.2, 23.11.2026.
+Полная история разработки / Full development history
 
-These are the existing SourceForge packages. No newer build or unbuilt changes are advertised by this feed.
-Это существующие файлы SourceForge. Более новая сборка и ещё не собранные изменения через этот канал пока не опубликованы.
+Внимание: ниже перечислены и ещё не выпущенные исходные правки. Содержимое конкретного ZIP определяется его сборкой; JSON пока указывает на опубликованные GApps 4.2 от 28.11.2026 и Vanilla 4.2 от 23.11.2026.
+This history also includes unreleased source changes. The feeds currently describe the existing GApps 4.2 (28 November) and Vanilla 4.2 (23 November) packages.
+
+================ РУССКИЙ ================
+
+Чейнджлог Myron
+
+
+2026-12-06 — Точные исправления SELinux, пути камеры и неофициальная OTA
+
+Изменения закоммичены в рабочих деревьях. Новая сборка с ними ещё не собрана и не установлена. В OTA пока указаны существующие файлы SourceForge; эта история не меняет их содержимое.
+
+RIL, Bluetooth NV и камера
+
+- Добавлены точные контексты ro.fota.oem и ro.product.marketname, найденных трассировкой чтения свойств и отказов SELinux у RIL (device sm8850-common: 1d0746f). Доступ ко всему default_prop не выдаётся.
+- Для nv_mac добавлены поиск в существующем Bluetooth persist-каталоге и чтение его файлов без прав записи и изменения меток калибровки (device sm8850-common: fe8d092).
+- Необязательный файл настройки object tracker Vega перенесён из /data/local/tmp/objecttrack_params.json в /data/vendor/camera/objecttrack.json в обеих библиотеках; добавлен такой же fixup извлечения (device myron: d5b2ccc; vendor myron: 91e065b). Размеры файлов, структура ELF, символы и зависимости сохранены.
+
+MiTEE и вибрация
+
+- Прерывания ожидания supplicant (-ERESTARTSYS/-EINTR) считаются штатными при suspend. Для остальных ошибок сохранены errno и сообщения с ограничением частоты (sm8850: a83e61382d3a).
+- Исправлена потеря ошибок торможения/восстановления вибромотора при остановке; сохранены планирование выключения boost и восстановление SWR (sm8850: e0a622a032fd). Причина редкого таймаута HPWR_DISABLED пока не установлена. Параметры торможения, напряжения и таймауты не менялись.
+
+Диагностика аудио
+
+- Трассировка подтвердила успешную передачу параметров Dolby активному Deep Buffer-потоку и в кэш. Наблюдавшиеся ответы PAL -22 относились к неактивным типам потоков, после чего кэширование проходило успешно. Пользователь слышал изменение Dolby; правка PAL/DSP для этого диагностического результата не добавлялась.
+
+Неофициальная OTA
+
+- Добавлены отдельные overlays обновлятора GApps/Vanilla для неофициальных сборок Myron с адресами этого независимого репозитория myron_ota; статус UNOFFICIAL сохранён (device myron: 1b2dadf). Первую сборку с overlay нужно установить вручную.
+- Опубликованы отдельные каналы Android 17, инструкции выпуска и генератор JSON из метаданных полного A/B ZIP с вычислением MD5 и возможностью сверки с SourceForge. Начальные записи описывают только существующие пакеты GApps 4.2 от 28 ноября и Vanilla 4.2 от 23 ноября (myron_ota: 34b2866).
+
+Проверка
+
+- Host-тесты MiTEE и вибромотора прошли с ASan/UBSan; checkpatch не обнаружил ошибок и предупреждений.
+- Host-проверки политики SELinux, контекстов файлов и свойств прошли на скорректированном развёрнутом входе существующей сборки. Это не полная новая компиляция политики.
+- Fixup камеры прошёл проверки идемпотентности, совпадения результата и сохранения метаданных ELF.
+- Пройдены компиляция/линковка ресурсов двух OTA overlays, четыре сочетания типа сборки/варианта и девять тестов генератора. Опубликованные адреса JSON и чейнджлога вернули HTTP 200.
+- Новая сборка ROM/ядра и проверка этих исходных правок после установки ещё требуются.
+
+2026-12-05 — Восстановление Bluetooth, беспроводная зарядка и переводы
+
+Выбор камеры и русский интерфейс Dolby
+
+- Удалены общий пакет Aperture и его overlay Myron; MiuiCamera сохранена (myron: b3333d6).
+- Полностью локализован русский интерфейс Dolby, включая подписи, сообщения и ресурсы профилей (vendor/lunaris/dolby: aa80aec). Перечисленное ниже расширение до 21 языка дополняет эту работу.
+
+Bluetooth
+
+- Восстановлены основные аудиомаршруты Myron из lolipuru lineage-24.0, включая кодеки аппаратного A2DP и маршруты SCO для звонков (myron: 5e388c5).
+- Восстановлены исходные Bluetooth-свойства, advanced transport, настройки XPAN и группы nv_mac. Удалены локальные переопределения свойств, неиспользуемая общая аудиоконфигурация и дополнительные правила SELinux для Bluetooth MAC/offload (sm8850-common: 4716b17).
+- Bluetooth-драйверы ядра и DT уже совпадают с выбранным upstream. Сохранены стоковые аудиобиблиотеки и firmware OS4.0.8; это не возврат к более старому набору проприетарных компонентов.
+
+Codec2 и беспроводная зарядка
+
+- В vendor-манифесте указана версия Codec2 AIDL V2; добавлена идемпотентная правка при извлечении файлов в соответствии с зависимостью стокового сервиса (device sm8850-common: 9bcd387; vendor sm8850-common: 34ff5fc).
+- Инициализация SC96281 адаптирована к default pinctrl и двум датчикам Холла Myron. Исправлены сбор флагов RX-прерываний, возврат ошибок probe, порядок инициализации IRQ/work и освобождения ресурсов (sm8850: 772dc6bc609e).
+- Очередь прерываний беспроводной зарядки MCA переведена на обработку событий в порядке поступления (sm8850: 9ecffb93f728).
+
+LunarisDolby
+
+- Обеспечено покрытие 333 строк интерфейса на 21 языке, переведены overlays профилей, добавлен выбор языка приложения и включена поддержка RTL (vendor/lunaris/dolby: 5a3476e).
+- Сохранены существующие английские/русские ресурсы и ручные переводы. Новые переводы с машинной помощью требуют вычитки носителями языка.
+
+Проверка
+
+- Пройдены сравнение Bluetooth-свойств и XML, проверка ссылок аудиомаршрутов и host-проверки политики/контекстов SELinux. Для проверки политики использован скорректированный развёрнутый вход предыдущей сборки.
+- Пройдены тесты извлечения Codec2 и изолированная проверка совместимости VINTF. Host-тесты SC96281/FIFO прошли с ASan/UBSan; checkpatch ядра не обнаружил ошибок и предупреждений.
+- Пройдены проверки полноты переводов, форматов, компиляция ресурсов AAPT2 и линковка APK только с ресурсами. Пробельных ошибок нет.
+- ROM/ядро для этого обновления не собирались и не устанавливались. Музыку, входящие звонки, звук разговора в обе стороны через Bluetooth и беспроводную зарядку нужно проверить после пересборки. Сохранённые persist-свойства могут переопределять новые значения ROM.
+
+2026-12-04 — Bluetooth, надёжность ядра и настройки звука
+
+Изменения сохранены в коммитах рабочих деревьев. Новая сборка ROM/ядра и
+проверка этого обновления после установки на телефон не выполнялись.
+
+Звонки через Bluetooth
+
+- Удалён неподдерживаемый выбор APTX_PLUS из интерфейсов SoundWire и SLIMbus. Это дополняет прежнюю правку только SoundWire; в обеих таблицах сохранены MIHC=14 и NO_CODEC=15 (sm8850-modules: 55bae831b819).
+- Правка устраняет сдвиг ID кодеков, связанный с ошибками запуска SCO и assert в DSP. Исчезновение шума и зависаний при звонках нужно проверить после сборки и установки нового ядра.
+
+Ядро, дисплей и device trees
+
+- Восстановлен стоковый порядок источников MCA boost для OTG, беспроводного и обратного заряда (sm8850: 473a3aa0e0c2).
+- Усилены проверки числа параметров MiTEE, обработка ошибок supplicant, освобождение памяти/задач и восстановление состояния worker при ошибках (sm8850: 496d036905c3).
+- Удалена неиспользуемая зависимость запуска USB-аудио от QSRAM (sm8850: 0f5b34b421d7).
+- Добавлена обработка команд P11U doze suspend HBM/LBM; команды четырёх вариантов панели согласованы с OS4.0.8. Правки драйвера и DT нужно применять вместе (sm8850-modules: 6e1024ddea12; sm8850-devicetrees: 2d966c656621).
+- Обычные сообщения прерываний пробуждения Wi-Fi перенесены на уровень debug (sm8850-modules: a2483f5dc741).
+- Восстановлены стоковые RF clock и параметры MSI-X Wi-Fi (sm8850-devicetrees: fe0de3705ff7).
+- Добавлен modem BCL cooling endpoint; сила тока DMIC и ограничения вспышки согласованы со стоком (sm8850-devicetrees: 28b0297b422f, 342e297518b7).
+
+USB webcam и приложения Google
+
+- SystemUI получает поддержку UVC gadget через UsbService. Удалено прямое разрешение SELinux на чтение vendor-свойства, нарушавшее neverallow. Эти две правки должны применяться вместе (frameworks/base: 2be0b5b658be; sm8850-common: a9eccb56b28c).
+- Сохранены состав Google-приложений, необязательные communications suite/AI Core, связанные overlays и назначения Google-приложений для звонков, SMS и галереи (vendor/pixel/gms: 309f8009007d).
+
+LunarisDolby
+
+- Добавлен локальный каталог AutoEQ, обновление каталога перенесено в фон (374b208).
+- Добавлены управление сохранёнными профилями устройств и отложенный сброс для отключённых устройств (8fa251f).
+- Добавлена необязательная защита запаса громкости графического эквалайзера с сохранением запрошенной кривой (8d8108b).
+- Добавлены резервное копирование и восстановление всех настроек с проверкой входных данных (2c0a602).
+- Перечисленные коммиты Dolby находятся в vendor/lunaris/dolby и были созданы ранее.
+
+Проверка
+
+- Host C-проверки ID кодеков и подписей mixer прошли. Итоговое содержимое всех четырёх Bluetooth-файлов совпадает с Xiaomi upstream-коммитом 00d51b1.
+- Ранее проведены проверки путей ошибок MiTEE, соответствия таблиц DSI, компиляции DT и 144 выбранных свойств панели из стока. Во время разработки также прошли проверки политики UVC.
+- Проверка пробельных ошибок пройдена; определения добавленных Google-модулей найдены, XML overlay корректно разбирается.
+- Эти проверки не подтверждают стабильность на телефоне. Качество Bluetooth-звонков, переходы AOD и остальные изменения ядра/DT требуют проверки после пересборки.
+- Перенос Linux 6.18 ведётся отдельно как экспериментальный проект и в это обновление 6.12 не входит.
+
+2026-12-01 — Сводка разработки
+
+Project Infinity-X для Redmi K90 Pro Max / POCO F8 Ultra (myron).
+Сводка текущих коммитов device, vendor, ядра и hardware. Отменённые эксперименты
+не включены. Наличие изменения в списке не означает, что оно полностью проверено
+в опубликованной сборке.
+
+Главное
+
+- Стоковая база device/vendor обновлена до HyperOS **OS4.0.8.0.XPMCNXM**.
+- Ядро GKI обновлено до **Linux 6.12.118**, настроена сборка из исходников через Kleaf.
+- Интегрированы **KernelSU Next 3.4.2** и **SUSFS 2.3.0**.
+- Исправлено переключение типа SIM через RadioConfig, обновлён EuiccGoogle.
+- Исправлен вылет MiuiCamera при съёмке кнопками громкости; подтверждено на телефоне.
+- Исправлены запуск VPP и доступ к FastRPC-сессии на чтение при SELinux **Enforcing**.
+
+Камера
+
+- Вызов отсутствующего MiuiSettings.System заменён стандартным API настроек Android.
+- Исправлено сохранение видео 4K/8K, добавлены недостающие DSP-библиотеки камеры.
+- Добавлены декларации MiSys AIDL, исправлен домен camera pushservice.
+- Исправлена совместимость версий символов native window в pendant wrapper.
+- Camera HAL получил доступ к сведениям о своём размещении в cgroup.
+
+Отпечаток, датчики и recovery
+
+- Добавлены UDFPS-сенсор долгого нажатия и настройка разблокировки при выключенном экране; по умолчанию она выключена.
+- Старый фоновый обработчик отпечатка отключён на устройствах с обработкой жестов через framework, чтобы избежать дублирующих сканирований.
+- Добавлен AIDL AOD notifier, включающий сенсор Xiaomi AOD в режиме doze.
+- В recovery включены FocalTech, зависимости xiaomi_touch/qts, firmware и библиотеки обработки касаний.
+
+Звук, Bluetooth и дисплей
+
+- Исправлен конфликт маршрутизации AAC/A2DP, из-за которого музыка могла оставаться в динамике телефона.
+- Подключён Nahida LunarisDolby, восстановлены необходимые компоненты DAP/DMS и декларации VINTF.
+- Восстановлено обновление I/O handle для туннельных аудиоэффектов AIDL.
+- WFD HDCP service сохраняется после отключения клиентов, чтобы избежать проблем при его завершении.
+- Поиск необязательных настроек Dolby Vision перенесён из пользовательского хранилища в /vendor/etc/dv.
+
+Ядро и Wi-Fi
+
+- Исправлены владение пакетами IPA, очистка очереди reinjection и обработка ошибок частичной инициализации.
+- Исправлен откат CNSS suspend при ошибке сохранения состояния PCI.
+- Wi-Fi monitor callback адаптирован к интерфейсу cfg80211.
+- Добавлены проверки thermal-уровней MCA и ожидание активных callback при удалении panel notifier.
+- Добавлено восстановление чтения журнала MiTEE после переполнения кольцевого буфера.
+- Xiaomi UFS BSG queue адаптирована к обновлённому API ядра.
+
+SELinux и настройки загрузки
+
+- Добавлены точные контексты legacy-свойств радио, датчиков и дисплея вместо доступа к общим областям свойств.
+- Исправлены доступ Audio HAL к MiEvent и чтение свойства USB webcam из SystemUI.
+- Добавлены отдельные метки и ограниченные разрешения для remoteproc coredump и лимита UFS discard.
+- Удалены некорректные изменения прав на symlink modem_diag.
+- Legacy-обработчики перезапуска радио перенесены в system_ext init без расширения доступа vendor_init к платформенным свойствам радио.
+- Обновлены таблицы USB gadget и зависимости конфигурации/manifest для Kleaf.
+
+Проверка и оставшаяся работа
+
+- Во время разработки на телефоне проверялись загрузка ядра 6.12.118, eSIM, добавление отпечатка, маршрутизация Bluetooth-аудио и исправление кнопок громкости в камере.
+- Проверен запуск VPP при SELinux Enforcing. Во время проверки Wi-Fi-трафика и инициализации IPA новых падений драйвера не обнаружено.
+- Последние контексты свойств датчиков/composer, пути настроек Dolby Vision, перенос radio init и метки boot sysfs требуют проверки после пересборки и установки.
+- Касания в recovery и изменение яркости AOD ещё требуют полной ручной проверки.
+- Некоторые отказы SELinux остаются. Полное устранение отказов и долговременная стабильность пока не подтверждены.
+
+================ ENGLISH ================
+
+Myron changelog
+
+
+2026-12-06 — Targeted SELinux fixes, camera paths and unofficial OTA
+
+These changes are committed in the development trees. They have not yet been built and installed as a new release. The OTA feeds currently contain the existing SourceForge packages; this history does not change their contents.
+
+RIL, Bluetooth provisioning and camera
+
+- Added exact contexts for ro.fota.oem and ro.product.marketname, identified by tracing property reads alongside RIL SELinux denials (device sm8850-common: 1d0746f). Generic default_prop access remains restricted.
+- Allowed nv_mac to search the existing Bluetooth persist directory and read its files, without write access or calibration relabeling (device sm8850-common: fe8d092).
+- Moved the optional Vega object-tracker override from /data/local/tmp/objecttrack_params.json to /data/vendor/camera/objecttrack.json in both libraries and added the matching extraction fixup (device myron: d5b2ccc; vendor myron: 91e065b). Binary sizes, ELF layout, symbols and dependencies are preserved.
+
+MiTEE and vibration
+
+- Treat interrupted supplicant receive waits (-ERESTARTSYS/-EINTR) as expected during suspend. Other failures retain their errno and rate-limited logging (sm8850: a83e61382d3a).
+- Preserve brake/recovery errors when stopping haptics, while retaining boost shutdown scheduling and SWR restoration (sm8850: e0a622a032fd). This improves error propagation; the cause of the rare HPWR_DISABLED timeout remains unresolved. Braking parameters, voltages and timeouts are unchanged.
+
+Audio diagnosis
+
+- Runtime tracing confirmed that Dolby parameters reached the active Deep Buffer stream and the cache successfully. The observed PAL -22 responses concerned inactive stream types followed by successful cache handling. The user heard the Dolby change; no PAL/DSP workaround was added for this diagnostic result.
+
+Unofficial OTA
+
+- Added separate GApps/Vanilla Updater overlays for unofficial Myron builds, pointing to this independent myron_ota repository while retaining the UNOFFICIAL status (device myron: 1b2dadf). The first ROM with the overlay needs manual installation.
+- Published separate Android 17 feeds, release instructions and a generator that reads full A/B ZIP metadata, hashes the actual package and can compare it against SourceForge. Initial metadata describes only the existing GApps 4.2 (28 November) and Vanilla 4.2 (23 November) packages (myron_ota: 34b2866).
+
+Validation
+
+- MiTEE and haptics host tests passed with ASan/UBSan; checkpatch reported no errors or warnings.
+- SELinux policy, file-context and property-context host checks passed against adjusted existing expanded build input. This is not a fresh full policy build.
+- Camera extraction fixes passed idempotency, exact output and ELF metadata checks.
+- Both OTA overlay resource compile/link checks, all four build-type/variant selections and nine metadata-generator tests passed. Published feed and changelog URLs returned HTTP 200.
+- A new ROM/kernel build and post-installation validation of these source fixes remain pending.
+
+2026-12-05 — Bluetooth restoration, wireless charging and translations
+
+Camera selection and Russian Dolby interface
+
+- Removed the common Aperture package and its Myron overlay while retaining MiuiCamera (myron: b3333d6).
+- Completed Russian localization of the Dolby interface, including UI labels, messages and profile resources (vendor/lunaris/dolby: aa80aec). The later 21-language update listed below builds on this work.
+
+Bluetooth
+
+- Restored the Myron primary audio routes from lolipuru lineage-24.0, including hardware A2DP codec encodings and SCO call routes (myron: 5e388c5).
+- Restored upstream Bluetooth properties, advanced transport, XPAN defaults and nv_mac groups. Removed local property overrides, the unused common primary audio configuration and custom Bluetooth MAC/offload SELinux rules (sm8850-common: 4716b17).
+- Bluetooth kernel drivers and DT already match the selected upstream references. Stock OS4.0.8 audio libraries and firmware were retained; this does not reproduce an older proprietary firmware stack.
+
+Codec2 and wireless charging
+
+- Declared Codec2 AIDL V2 in the vendor manifest and added an idempotent extraction fixup matching the stock service dependency (device sm8850-common: 9bcd387; vendor sm8850-common: 34ff5fc).
+- Updated SC96281 initialization for Myron's default pinctrl and separate Hall inputs. Fixed RX interrupt flag collection, probe error propagation, IRQ/work initialization and managed cleanup (sm8850: 772dc6bc609e).
+- Changed the MCA wireless interrupt queue to process events in arrival order (sm8850: 9ecffb93f728).
+
+LunarisDolby
+
+- Completed coverage of 333 interface strings across 21 languages, localized profile overlays, added app language selection and enabled RTL layout (vendor/lunaris/dolby: 5a3476e).
+- Preserved existing English/Russian resources and manual translations. New machine-assisted translations require native-speaker review.
+
+Validation
+
+- Bluetooth property and XML comparisons, route reference checks and host SELinux policy/context checks passed. Policy checks used adjusted existing expanded build input.
+- Codec2 extraction tests and an isolated VINTF compatibility check passed. SC96281/FIFO host tests passed with ASan/UBSan; kernel checkpatch reported no errors or warnings.
+- Localization coverage, format checks, AAPT2 resource compilation and resource-only linking passed. Working-tree whitespace checks passed.
+- No ROM/kernel build or installation was performed for this update. Bluetooth music, incoming calls, bidirectional call audio and wireless charging require device testing after rebuilding. Saved persistent properties may override new ROM defaults.
+
+2026-12-04 — Bluetooth, kernel hardening and audio settings
+
+These changes are committed in the development trees. A new ROM/kernel build and
+post-installation hardware tests have not been performed for this update.
+
+Bluetooth calls
+
+- Removed unsupported APTX_PLUS selection from the SoundWire and SLIMbus codec interfaces, completing the earlier SoundWire-only repair. Both tables retain MIHC=14 and NO_CODEC=15 (sm8850-modules: 55bae831b819).
+- This targets the codec-ID mismatch associated with SCO startup failures and DSP assertions. Resolution of call noise and hangs still requires a rebuilt kernel and device testing.
+
+Kernel, display and device trees
+
+- Restored the stock MCA boost-source ordering for OTG, wireless and reverse charging (sm8850: 473a3aa0e0c2).
+- Hardened MiTEE parameter limits, supplicant error handling, memory/task cleanup and worker failure recovery (sm8850: 496d036905c3).
+- Removed the unused USB audio QSRAM probe dependency (sm8850: 0f5b34b421d7).
+- Added P11U doze suspend HBM/LBM command handling and aligned the four panel variants with OS4.0.8. The driver and DT changes must be used together (sm8850-modules: 6e1024ddea12; sm8850-devicetrees: 2d966c656621).
+- Moved normal Wi-Fi wake interrupt messages to debug level (sm8850-modules: a2483f5dc741).
+- Restored stock Wi-Fi RF clock and MSI-X settings (sm8850-devicetrees: fe0de3705ff7).
+- Added the modem BCL cooling endpoint and aligned DMIC drive strength and flash limits with stock (sm8850-devicetrees: 28b0297b422f, 342e297518b7).
+
+USB webcam and Google apps
+
+- SystemUI now queries UVC gadget support through UsbService. Removed its direct vendor-property SELinux grant to satisfy neverallow checks. These are paired changes (frameworks/base: 2be0b5b658be; sm8850-common: a9eccb56b28c).
+- Saved the Google app selection, optional communications suite/AI Core, associated overlays and Google dialer/SMS/gallery defaults (vendor/pixel/gms: 309f8009007d).
+
+LunarisDolby
+
+- Bundled the offline AutoEQ catalogue and moved catalogue refresh into the background (374b208).
+- Added saved device profile management and deferred reset for disconnected devices (8fa251f).
+- Added optional graphic-EQ headroom protection while retaining the requested curve (8d8108b).
+- Added validated full settings backup and restore (2c0a602).
+- The Dolby commits above are in vendor/lunaris/dolby and were already committed before this update.
+
+Validation
+
+- Host C checks passed for the codec IDs and mixer labels. All four modified Bluetooth files match the final contents of Xiaomi upstream commit 00d51b1.
+- Earlier source/host checks covered MiTEE error paths, DSI command-table alignment, DT compilation and 144 selected stock panel property values. UVC policy checks also passed during development.
+- Whitespace checks passed; the added Google app module definitions exist and the overlay XML parses.
+- These checks do not establish device runtime stability. Bluetooth call quality, AOD transitions and the other kernel/DT changes need testing after rebuilding.
+- Linux 6.18 migration is a separate experimental project and is not included in this 6.12 update.
+
+2026-12-01 — Development summary
+
+Project Infinity-X for Redmi K90 Pro Max / POCO F8 Ultra (myron).
+This is a cumulative summary of the current device, vendor, kernel and hardware
+commits. Reverted experiments are excluded. It is not a declaration that every
+feature has been validated in a released build.
+
+Highlights
+
+- Updated the stock device/vendor base to HyperOS **OS4.0.8.0.XPMCNXM**.
+- Updated the source-built GKI kernel to **Linux 6.12.118** with Kleaf integration.
+- Integrated **KernelSU Next 3.4.2** and **SUSFS 2.3.0**.
+- Fixed eSIM type switching through RadioConfig and updated EuiccGoogle.
+- Fixed the MiuiCamera crash when taking photos with the volume buttons; confirmed on the device.
+- Fixed VPP startup and its read-only FastRPC session access while keeping SELinux **Enforcing**.
+
+Camera
+
+- Replaced the unavailable MiuiSettings.System call in MiuiCamera with the AOSP Settings API.
+- Fixed 4K/8K video saving and supplied missing camera DSP runtime libraries.
+- Added MiSys AIDL declarations and corrected the camera pushservice domain.
+- Fixed native-window symbol version compatibility in the pendant wrapper.
+- Allowed the camera HAL to read its cgroup placement.
+
+Fingerprint, sensors and recovery
+
+- Added the framework UDFPS long-press sensor and the screen-off fingerprint unlock setting, disabled by default.
+- Disabled the legacy background fingerprint scanner on devices using the framework gesture path to avoid duplicate scans.
+- Added an AIDL AOD notifier that enables the Xiaomi AOD sensor while dozing.
+- Included the FocalTech driver, xiaomi_touch/qts dependencies, firmware and touch-processing libraries in recovery.
+
+Audio, Bluetooth and display
+
+- Fixed conflicting AAC/A2DP routing that could leave media playing through the phone speaker.
+- Integrated Nahida LunarisDolby and restored the required DAP/DMS components and VINTF declarations.
+- Restored I/O-handle updates for tunneled AIDL audio effects.
+- Kept the WFD HDCP service alive after clients disconnect to avoid its problematic teardown.
+- Relocated optional Dolby Vision tuning overrides from shared storage to /vendor/etc/dv.
+
+Kernel and Wi-Fi
+
+- Fixed IPA packet ownership, reinjection queue cleanup and partial-initialization error handling.
+- Fixed CNSS suspend rollback when saving PCI state fails.
+- Adapted the Wi-Fi monitor callback to the cfg80211 interface.
+- Added MCA thermal-level validation and synchronized panel notifier removal with active callbacks.
+- Added MiTEE log-reader recovery after ring-buffer overflow.
+- Adapted the Xiaomi UFS BSG queue setup to the updated kernel API.
+
+SELinux and boot configuration
+
+- Added exact contexts for legacy radio, sensor and display configuration properties instead of granting access to generic property areas.
+- Fixed audio HAL access to MiEvent and SystemUI access to the USB webcam capability property.
+- Added dedicated labels and scoped access for remoteproc coredump controls and the UFS discard limit.
+- Removed invalid permission changes on the modem_diag symlink.
+- Moved legacy radio restart actions to system_ext init without expanding vendor_init access to platform radio properties.
+- Updated USB gadget composition tables and Kleaf manifest/configuration dependencies.
+
+Validation and remaining work
+
+- Source-built Linux 6.12.118 boot, eSIM, fingerprint enrollment, Bluetooth media routing and the camera volume-button fix have been exercised on the device during development.
+- VPP startup was checked with SELinux Enforcing. Wi-Fi traffic and IPA initialization were checked without a new driver crash in the observed test window.
+- The latest sensor/composer property contexts, Dolby Vision override paths, radio init relocation and boot sysfs labels still need verification after rebuilding and flashing them.
+- Recovery touch and AOD brightness behavior still need complete hands-on validation.
+- Some SELinux denials remain. Complete removal of all denials and long-term stability have not been established.
