@@ -25,6 +25,9 @@ These changes are committed in the development trees. They have not yet been bui
 
 - Added separate GApps/Vanilla Updater overlays for unofficial Myron builds, pointing to this independent `myron_ota` repository while retaining the `UNOFFICIAL` status (`device myron`: `1b2dadf`). The first ROM with the overlay needs manual installation.
 - Published separate Android 17 feeds, release instructions and a generator that reads full A/B ZIP metadata, hashes the actual package and can compare it against SourceForge. Initial metadata describes only the existing GApps 4.2 (28 November) and Vanilla 4.2 (23 November) packages (`myron_ota`: `34b2866`).
+- Fixed strict AAPT2/Soong overlay merging by keeping both URL resources in each variant directory (`device myron`: `ce96db6`). The original second-directory resource addition failed the ROM build; the failure was reproduced and both corrected overlays passed strict linking.
+- Replaced the unconditional GApps assignment with a default before common product inheritance. `WITH_GAPPS=false` from the environment now selects Vanilla consistently, including its OTA channel (`device myron`: `2a9bd0a`). Six full-product make checks passed for unset/true/false variants and both build types.
+
 
 ### Validation
 

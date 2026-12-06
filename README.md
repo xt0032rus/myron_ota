@@ -10,6 +10,12 @@ ZIP files are hosted at [SourceForge](https://sourceforge.net/projects/poco-f8-u
 
 These documents contain the full development history, including committed changes that have not yet shipped. They do not imply that every listed change is included in the ZIP currently advertised by a feed. The Updater text includes both languages.
 
+## Select the build variant
+
+The Myron tree defaults to GApps. For Vanilla, set `export WITH_GAPPS=false` **before** the usual lunch/build commands. For GApps, set `export WITH_GAPPS=true` (or use the default). The same variable selects the corresponding OTA overlay. The metadata generator detects the variant from the actual ZIP filename.
+
+Для Vanilla выполни `export WITH_GAPPS=false` до обычных команд lunch/сборки; для GApps — `export WITH_GAPPS=true`. Обновлятор будет использовать JSON выбранного варианта.
+
 ## Release a build
 
 1. Build and test a **full A/B** `GAPPS-UNOFFICIAL` or `VANILLA-UNOFFICIAL` ZIP for Myron, using the same signing keys as installed builds.
