@@ -1,0 +1,8 @@
+Project Infinity-X — Myron UNOFFICIAL
+
+Published packages / Опубликованные сборки:
+• GApps: 4.2, 28.11.2026.
+• Vanilla: 4.2, 23.11.2026.
+
+These are the existing SourceForge packages. No newer build or unbuilt changes are advertised by this feed.
+Это существующие файлы SourceForge. Более новая сборка и ещё не собранные изменения через этот канал пока не опубликованы.
